@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureAuth — Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --surface2: #1a1a26;
+            --border: #2a2a3d;
+            --accent: #6c63ff;
+            --accent2: #00d4aa;
+            --danger: #ff4d6d;
+            --warning: #ffa500;
+            --text: #e8e8f0;
+            --text-muted: #6b6b80;
+            --glow: rgba(108, 99, 255, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(108,99,255,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(108,99,255,0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(60px); }
+        }
+
+        /* Orb background effects */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+            animation: orbFloat 8s ease-in-out infinite;
+        }
+        .orb-1 {
+            width: 400px; height: 400px;
+            background: rgba(108, 99, 255, 0.12);
+            top: -100px; left: -100px;
+        }
+        .orb-2 {
+            width: 300px; height: 300px;
+            background: rgba(0, 212, 170, 0.08);
+            bottom: -80px; right: -80px;
+            animation-delay: -4s;
+        }
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(20px, 20px); }
+        }
+
+        .login-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 440px;
+            padding: 20px;
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .brand-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            font-size: 24px;
+            box-shadow: 0 0 30px var(--glow);
+        }
+
+        .brand h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .brand p {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: 6px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px;
+            animation: fadeInUp 0.6s ease 0.1s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 13px 14px 13px 44px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--glow);
+        }
+
+        input::placeholder { color: var(--text-muted); }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent), #5a52e0);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(108, 99, 255, 0.4);
+        }
+
+        .btn-login:active { transform: translateY(0); }
+
+        /* Typing speed indicator */
+        .typing-indicator {
+            margin-top: 20px;
+            padding: 12px 16px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .typing-indicator .ti-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ti-label { color: var(--text-muted); }
+        .ti-value { color: var(--accent2); font-weight: 500; }
+
+        .pulse-dot {
+            display: inline-block;
+            width: 6px; height: 6px;
+            background: var(--accent2);
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+            color: var(--text-muted);
+            font-size: 12px;
+            position: relative;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: calc(50% - 60px);
+            height: 1px;
+            background: var(--border);
+        }
+
+        .divider::before { left: 0; }
+        .divider::after { right: 0; }
+
+        .info-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: rgba(108, 99, 255, 0.08);
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            border-radius: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 16px;
+        }
+
+        .info-badge .icon { font-size: 14px; }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .credentials-hint {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .credentials-hint span {
+            color: var(--accent2);
+        }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="login-container">
+        <div class="brand">
+            <div class="brand-icon">🛡️</div>
+            <h1>SecureAuth</h1>
+            <p>// behavioral authentication system</p>
+        </div>
+
+        <div class="card">
+            <div class="form-group">
+                <label>Username</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">👤</span>
+                    <input type="text" id="username" placeholder="Enter username" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">🔑</span>
+                    <input type="password" id="password" placeholder="Enter password" autocomplete="off">
+                </div>
+            </div>
+
+            <!-- Live typing speed display -->
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="ti-row">
+                    <span class="ti-label"><span class="pulse-dot"></span>Behavior Monitor</span>
+                    <span class="ti-value" id="typingSpeedDisplay">Waiting...</span>
+                </div>
+            </div>
+
+            <button class="btn-login" onclick="handleLogin()">Sign In →</button>
+
+            <div class="info-badge">
+                <span class="icon">🔍</span>
+                <span>Your typing patterns are being recorded to build your behavioral profile.</span>
+            </div>
+        </div>
+
+        <div class="credentials-hint">
+            Demo credentials: <span>admin</span> / <span>password123</span>
+        </div>
+    </div>
+
+    <script>
+        // Keystroke timing tracking
+        let keyTimings = [];
+        let lastKeyTime = null;
+
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keydown', (e) => {
+                const now = Date.now();
+                if (lastKeyTime !== null) {
+                    const interval = now - lastKeyTime;
+                    keyTimings.push(interval);
+                    updateTypingDisplay();
+                }
+                lastKeyTime = now;
+            });
+        });
+
+        function updateTypingDisplay() {
+            if (keyTimings.length < 2) return;
+            const avgInterval = keyTimings.reduce((a, b) => a + b, 0) / keyTimings.length;
+            const charsPerSec = avgInterval > 0 ? (1000 / avgInterval).toFixed(2) : 0;
+            document.getElementById('typingSpeedDisplay').textContent = charsPerSec + ' keys/sec';
+        }
+
+        function getAvgTypingSpeed() {
+            if (keyTimings.length === 0) return 2.5; // default
+            const avg = keyTimings.reduce((a, b) => a + b, 0) / keyTimings.length;
+            return avg > 0 ? parseFloat((1000 / avg).toFixed(4)) : 2.5;
+        }
+
+        function handleLogin() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!username || !password) {
+                alert('Please enter username and password.');
+                return;
+            }
+
+            // Simple demo credential check
+            if (username === 'admin' && password === 'password123') {
+                const sessionId = 'session-' + Date.now();
+                const typingSpeed = getAvgTypingSpeed();
+                sessionStorage.setItem('sessionId', sessionId);
+                sessionStorage.setItem('initialTypingSpeed', typingSpeed);
+                sessionStorage.setItem('username', username);
+                window.location.href = '/dashboard';
+            } else {
+                alert('❌ Invalid credentials. Use admin / password123');
+            }
+        }
+
+        // Allow Enter key to login
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+    </script>
+</body>
+</html>

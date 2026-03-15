@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureAuth — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --surface2: #1a1a26;
+            --border: #2a2a3d;
+            --accent: #6c63ff;
+            --accent2: #00d4aa;
+            --danger: #ff4d6d;
+            --warning: #ffa500;
+            --success: #00d4aa;
+            --text: #e8e8f0;
+            --text-muted: #6b6b80;
+            --glow: rgba(108, 99, 255, 0.25);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(108,99,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(108,99,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== TOP NAV ===== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .nav-brand .icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .nav-brand span {
+            background: linear-gradient(135deg, var(--text), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .session-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .session-badge .dot {
+            width: 6px; height: 6px;
+            background: var(--accent2);
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+
+        .btn-logout {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* ===== MAIN LAYOUT ===== */
+        .main {
+            position: relative;
+            z-index: 1;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .page-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        /* ===== STATS GRID ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            opacity: 0.6;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .stat-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ===== CONTENT GRID ===== */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .content-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ===== PANELS ===== */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-body {
+            padding: 24px;
+        }
+
+        /* ===== PRACTICE AREA ===== */
+        .practice-textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 16px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s;
+            line-height: 1.6;
+        }
+
+        .practice-textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+        }
+
+        .practice-textarea::placeholder { color: var(--text-muted); }
+
+        .prompt-text {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            padding: 10px 14px;
+            background: rgba(108,99,255,0.06);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+        }
+
+        .live-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .metric-box {
+            padding: 14px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-box .m-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+        }
+
+        .metric-box .m-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--accent2);
+        }
+
+        .metric-box .m-unit {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .btn-analyze {
+            width: 100%;
+            margin-top: 16px;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--accent), #5a52e0);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-analyze:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(108,99,255,0.4);
+        }
+
+        /* ===== STATUS PANEL ===== */
+        .status-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .risk-display {
+            padding: 20px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        .risk-display.normal {
+            border-color: rgba(0, 212, 170, 0.4);
+            background: rgba(0, 212, 170, 0.05);
+        }
+
+        .risk-display.suspicious {
+            border-color: rgba(255, 165, 0, 0.4);
+            background: rgba(255, 165, 0, 0.06);
+        }
+
+        .risk-display.high-risk {
+            border-color: rgba(255, 77, 109, 0.5);
+            background: rgba(255, 77, 109, 0.07);
+            animation: dangerPulse 1.5s infinite;
+        }
+
+        @keyframes dangerPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255,77,109,0.2); }
+            50% { box-shadow: 0 0 0 8px rgba(255,77,109,0); }
+        }
+
+        .risk-icon { font-size: 36px; margin-bottom: 8px; }
+        .risk-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .risk-status {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .risk-status.normal { color: var(--success); }
+        .risk-status.suspicious { color: var(--warning); }
+        .risk-status.high-risk { color: var(--danger); }
+
+        .risk-message {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* Deviation bars */
+        .deviation-bars { margin-top: 4px; }
+
+        .dev-row {
+            margin-bottom: 12px;
+        }
+
+        .dev-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        .dev-header span:last-child {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .dev-bar-track {
+            height: 6px;
+            background: var(--surface2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .dev-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease, background 0.3s;
+            width: 0%;
+        }
+
+        .dev-bar-fill.safe { background: linear-gradient(90deg, var(--accent2), #00b894); }
+        .dev-bar-fill.warn { background: linear-gradient(90deg, var(--warning), #e67e22); }
+        .dev-bar-fill.danger { background: linear-gradient(90deg, var(--danger), #c0392b); }
+
+        /* ===== EVENT LOG ===== */
+        .event-log {
+            max-height: 220px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+
+        .event-log::-webkit-scrollbar { width: 4px; }
+        .event-log::-webkit-scrollbar-track { background: var(--surface2); border-radius: 4px; }
+        .event-log::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+        .log-entry {
+            display: flex;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--surface2);
+            border-radius: 8px;
+            border-left: 3px solid var(--border);
+            font-size: 12px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .log-entry.normal { border-left-color: var(--success); }
+        .log-entry.suspicious { border-left-color: var(--warning); }
+        .log-entry.high-risk { border-left-color: var(--danger); }
+        .log-entry.info { border-left-color: var(--accent); }
+
+        .log-time {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+            flex-shrink: 0;
+            font-size: 11px;
+        }
+
+        .log-msg { color: var(--text); line-height: 1.4; }
+
+        /* ===== PROGRESS BAR for learning ===== */
+        .learning-progress {
+            padding: 16px;
+            background: var(--surface2);
+            border: 1px solid rgba(108,99,255,0.3);
+            border-radius: 12px;
+        }
+
+        .lp-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .lp-title { color: var(--accent); font-weight: 600; }
+        .lp-count { font-family: 'JetBrains Mono', monospace; color: var(--text-muted); }
+
+        .lp-track {
+            height: 8px;
+            background: var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .lp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            border-radius: 6px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+
+        /* ===== BASELINE INFO ===== */
+        .baseline-info {
+            padding: 14px 16px;
+            background: var(--surface2);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .bi-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .bi-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .bi-key { color: var(--text-muted); }
+        .bi-val {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent2);
+        }
+
+        /* ===== ALERT TOAST ===== */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            max-width: 340px;
+            line-height: 1.5;
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 4.7s forwards;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .toast.suspicious {
+            background: rgba(255, 165, 0, 0.12);
+            border: 1px solid rgba(255,165,0,0.4);
+            color: #ffb347;
+        }
+
+        .toast.high-risk {
+            background: rgba(255,77,109,0.12);
+            border: 1px solid rgba(255,77,109,0.4);
+            color: #ff6b8a;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(30px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <div class="icon">🛡️</div>
+            <span>SecureAuth</span>
+        </div>
+        <div class="nav-right">
+            <div class="session-badge">
+                <div class="dot"></div>
+                <span id="sessionIdDisplay">Loading...</span>
+            </div>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="page-header">
+            <h2>Security Dashboard</h2>
+            <p>Continuous behavioral authentication is active. Interact naturally.</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Typing Speed</div>
+                <div class="stat-value" id="statTypingSpeed">—</div>
+                <div class="stat-sub">chars / second</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Mouse Speed</div>
+                <div class="stat-value" id="statMouseSpeed">—</div>
+                <div class="stat-sub">pixels / second</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Samples Sent</div>
+                <div class="stat-value" id="statSamples">0</div>
+                <div class="stat-sub">to backend</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Overall Deviation</div>
+                <div class="stat-value" id="statDeviation">—</div>
+                <div class="stat-sub">from baseline</div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+
+            <!-- Left: Practice Area + Event Log -->
+            <div style="display:flex; flex-direction:column; gap:20px;">
+
+                <!-- Typing Practice Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">⌨️ Behavior Capture Area</span>
+                        <span style="font-size:11px; color:var(--text-muted); font-family:'JetBrains Mono',monospace;">
+                            LIVE MONITORING
+                        </span>
+                    </div>
+                    <div class="panel-body">
+                        <p class="prompt-text" id="typingPrompt">Type the prompt below to generate behavioral samples...</p>
+                        <textarea
+                            class="practice-textarea"
+                            id="practiceArea"
+                            placeholder="Start typing here... Your keystrokes and mouse movements are being analyzed in real time."
+                        ></textarea>
+
+                        <div class="live-metrics">
+                            <div class="metric-box">
+                                <div class="m-label">Keystroke Speed</div>
+                                <div class="m-value" id="liveTyping">0.00</div>
+                                <div class="m-unit">keys/sec</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="m-label">Mouse Speed</div>
+                                <div class="m-value" id="liveMouse">0.00</div>
+                                <div class="m-unit">px/sec</div>
+                            </div>
+                        </div>
+
+                        <button class="btn-analyze" onclick="sendBehaviorSample()">
+                            📡 Send Sample to Backend & Analyze
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Event Log -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">📋 Event Log</span>
+                        <button onclick="clearLog()" style="font-size:11px; color:var(--text-muted); background:none; border:none; cursor:pointer;">Clear</button>
+                    </div>
+                    <div class="panel-body">
+                        <div class="event-log" id="eventLog">
+                            <div class="log-entry info">
+                                <span class="log-time">--:--:--</span>
+                                <span class="log-msg">System initialized. Waiting for behavioral data...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Status Panel -->
+            <div class="status-panel">
+
+                <!-- Risk Display -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">🔐 Authentication Status</span>
+                    </div>
+                    <div class="panel-body" style="display:flex; flex-direction:column; gap:16px;">
+
+                        <div class="risk-display" id="riskDisplay">
+                            <div class="risk-icon" id="riskIcon">⏳</div>
+                            <div class="risk-label">Current Status</div>
+                            <div class="risk-status" id="riskStatus">INITIALIZING</div>
+                            <div class="risk-message" id="riskMessage">Building your behavioral profile...</div>
+                        </div>
+
+                        <!-- Learning Progress -->
+                        <div class="learning-progress" id="learningProgress">
+                            <div class="lp-header">
+                                <span class="lp-title">📊 Baseline Learning</span>
+                                <span class="lp-count" id="learningCount">0 / 5</span>
+                            </div>
+                            <div class="lp-track">
+                                <div class="lp-fill" id="learningFill"></div>
+                            </div>
+                        </div>
+
+                        <!-- Deviation Bars -->
+                        <div class="deviation-bars" id="deviationBars" style="display:none;">
+                            <div class="dev-row">
+                                <div class="dev-header">
+                                    <span>Typing Deviation</span>
+                                    <span id="typingDevLabel">0%</span>
+                                </div>
+                                <div class="dev-bar-track">
+                                    <div class="dev-bar-fill safe" id="typingDevBar"></div>
+                                </div>
+                            </div>
+                            <div class="dev-row">
+                                <div class="dev-header">
+                                    <span>Mouse Deviation</span>
+                                    <span id="mouseDevLabel">0%</span>
+                                </div>
+                                <div class="dev-bar-track">
+                                    <div class="dev-bar-fill safe" id="mouseDevBar"></div>
+                                </div>
+                            </div>
+                            <div class="dev-row" style="margin-bottom:0">
+                                <div class="dev-header">
+                                    <span>Overall Deviation</span>
+                                    <span id="overallDevLabel">0%</span>
+                                </div>
+                                <div class="dev-bar-track">
+                                    <div class="dev-bar-fill safe" id="overallDevBar"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Baseline Info -->
+                        <div class="baseline-info" id="baselineInfo" style="display:none;">
+                            <div class="bi-title">Your Baseline Profile</div>
+                            <div class="bi-row">
+                                <span class="bi-key">Baseline Typing</span>
+                                <span class="bi-val" id="biTyping">—</span>
+                            </div>
+                            <div class="bi-row">
+                                <span class="bi-key">Baseline Mouse</span>
+                                <span class="bi-val" id="biMouse">—</span>
+                            </div>
+                            <div class="bi-row" style="margin-bottom:0">
+                                <span class="bi-key">Samples Trained</span>
+                                <span class="bi-val" id="biSamples">—</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Quick info -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">ℹ️ How It Works</span>
+                    </div>
+                    <div class="panel-body" style="font-size:13px; color:var(--text-muted); line-height:1.7;">
+                        <p>1. <strong style="color:var(--text)">Learning Phase</strong>: First 5 samples build your behavioral baseline.</p>
+                        <br>
+                        <p>2. <strong style="color:var(--text)">Monitoring Phase</strong>: Each new sample is compared against your baseline.</p>
+                        <br>
+                        <p>3. <strong style="color:var(--warning)">⚠️ Suspicious</strong>: Deviation &gt; 40% triggers a warning.</p>
+                        <br>
+                        <p>4. <strong style="color:var(--danger)">🚨 High Risk</strong>: Deviation &gt; 70% triggers a critical alert.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== SESSION SETUP =====
+        const sessionId = sessionStorage.getItem('sessionId') || 'session-' + Date.now();
+        const username  = sessionStorage.getItem('username') || 'user';
+        sessionStorage.setItem('sessionId', sessionId);
+
+        document.getElementById('sessionIdDisplay').textContent =
+            username + ' · ' + sessionId.slice(-10);
+
+        // ===== STATE =====
+        let keyTimings = [];
+        let lastKeyTime = null;
+        let mousePositions = [];
+        let lastMouseTime = null;
+        let lastMousePos = { x: 0, y: 0 };
+        let samplesSent = 0;
+        let baselineComplete = false;
+
+        // Typing prompts to guide the user
+        const prompts = [
+            'Type: "The quick brown fox jumps over the lazy dog"',
+            'Type: "Secure systems protect sensitive information always"',
+            'Type: "Behavioral patterns reveal true user identity over time"',
+            'Type: "Authentication beyond passwords ensures account safety"',
+            'Type: "Continuous monitoring detects anomalies in real time"',
+        ];
+        let promptIndex = 0;
+        document.getElementById('typingPrompt').textContent = prompts[0];
+
+        // ===== KEYBOARD TRACKING =====
+        document.getElementById('practiceArea').addEventListener('keydown', (e) => {
+            const now = Date.now();
+            if (lastKeyTime !== null) {
+                keyTimings.push(now - lastKeyTime);
+            }
+            lastKeyTime = now;
+            updateLiveTyping();
+        });
+
+        function getAvgTypingSpeed() {
+            if (keyTimings.length < 2) return parseFloat(sessionStorage.getItem('initialTypingSpeed') || '2.5');
+            const avg = keyTimings.reduce((a, b) => a + b, 0) / keyTimings.length;
+            return avg > 0 ? parseFloat((1000 / avg).toFixed(4)) : 2.5;
+        }
+
+        function updateLiveTyping() {
+            const spd = getAvgTypingSpeed();
+            document.getElementById('liveTyping').textContent = spd.toFixed(2);
+            document.getElementById('statTypingSpeed').textContent = spd.toFixed(2);
+        }
+
+        // ===== MOUSE TRACKING =====
+        document.addEventListener('mousemove', (e) => {
+            const now = Date.now();
+            const dx = e.clientX - lastMousePos.x;
+            const dy = e.clientY - lastMousePos.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (lastMouseTime !== null) {
+                const dt = (now - lastMouseTime) / 1000;
+                if (dt > 0) {
+                    const speed = dist / dt;
+                    mousePositions.push(speed);
+                    if (mousePositions.length > 50) mousePositions.shift();
+                    updateLiveMouse();
+                }
+            }
+            lastMousePos = { x: e.clientX, y: e.clientY };
+            lastMouseTime = now;
+        });
+
+        function getAvgMouseSpeed() {
+            if (mousePositions.length === 0) return 200;
+            return parseFloat((mousePositions.reduce((a, b) => a + b, 0) / mousePositions.length).toFixed(4));
+        }
+
+        function updateLiveMouse() {
+            const spd = getAvgMouseSpeed();
+            document.getElementById('liveMouse').textContent = spd.toFixed(1);
+            document.getElementById('statMouseSpeed').textContent = spd.toFixed(1);
+        }
+
+        // ===== SEND SAMPLE TO BACKEND =====
+        async function sendBehaviorSample() {
+            const typingSpeed = getAvgTypingSpeed();
+            const mouseSpeed = getAvgMouseSpeed();
+
+            const sample = {
+                sessionId: sessionId,
+                avgTypingSpeed: typingSpeed,
+                avgMouseSpeed: mouseSpeed
+            };
+
+            addLog('info', `Sending sample → Typing: ${typingSpeed.toFixed(2)} keys/s | Mouse: ${mouseSpeed.toFixed(1)} px/s`);
+
+            try {
+                const response = await fetch('/api/behavior/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(sample)
+                });
+
+                const result = await response.json();
+                samplesSent++;
+                document.getElementById('statSamples').textContent = samplesSent;
+
+                // Rotate prompts
+                promptIndex = (promptIndex + 1) % prompts.length;
+                document.getElementById('typingPrompt').textContent = prompts[promptIndex];
+                document.getElementById('practiceArea').value = '';
+                keyTimings = [];
+                lastKeyTime = null;
+
+                handleResult(result);
+
+            } catch (err) {
+                addLog('info', '❌ Error connecting to backend: ' + err.message);
+                console.error('Backend error:', err);
+            }
+        }
+
+        // ===== HANDLE BACKEND RESULT =====
+        function handleResult(result) {
+            if (result.learningPhase) {
+                // Update learning progress
+                const pct = (result.samplesCollected / result.samplesRequired) * 100;
+                document.getElementById('learningFill').style.width = pct + '%';
+                document.getElementById('learningCount').textContent =
+                    result.samplesCollected + ' / ' + result.samplesRequired;
+
+                const msg = result.message;
+                document.getElementById('riskMessage').textContent = msg;
+                addLog('info', msg);
+
+                if (!result.learningPhase || result.samplesCollected >= result.samplesRequired) {
+                    // Learning just completed
+                    document.getElementById('learningProgress').style.display = 'none';
+                    document.getElementById('deviationBars').style.display = 'block';
+                    baselineComplete = true;
+                    loadBaselineInfo();
+                }
+            } else {
+                // Monitoring phase
+                baselineComplete = true;
+                document.getElementById('learningProgress').style.display = 'none';
+                document.getElementById('deviationBars').style.display = 'block';
+
+                // Update deviation bars
+                updateDeviationBar('typingDevBar', 'typingDevLabel', result.typingDeviation);
+                updateDeviationBar('mouseDevBar', 'mouseDevLabel', result.mouseDeviation);
+                updateDeviationBar('overallDevBar', 'overallDevLabel', result.overallDeviation);
+
+                document.getElementById('statDeviation').textContent =
+                    result.overallDeviation + '%';
+
+                // Update risk display
+                updateRiskDisplay(result);
+
+                addLog(result.riskLevel.toLowerCase().replace('_', '-'), result.message);
+
+                if (result.alertTriggered) {
+                    showToast(result.riskLevel.toLowerCase().replace('_', '-'), result.message);
+                }
+            }
+        }
+
+        function updateDeviationBar(barId, labelId, value) {
+            const bar = document.getElementById(barId);
+            const label = document.getElementById(labelId);
+            const capped = Math.min(value, 100);
+
+            bar.style.width = capped + '%';
+            label.textContent = value + '%';
+
+            bar.className = 'dev-bar-fill';
+            if (value >= 70) bar.classList.add('danger');
+            else if (value >= 40) bar.classList.add('warn');
+            else bar.classList.add('safe');
+        }
+
+        function updateRiskDisplay(result) {
+            const display = document.getElementById('riskDisplay');
+            const icon    = document.getElementById('riskIcon');
+            const status  = document.getElementById('riskStatus');
+            const msg     = document.getElementById('riskMessage');
+
+            display.className = 'risk-display';
+            status.className  = 'risk-status';
+
+            const level = result.riskLevel.toLowerCase().replace('_', '-');
+
+            if (result.riskLevel === 'NORMAL') {
+                display.classList.add('normal');
+                status.classList.add('normal');
+                icon.textContent = '✅';
+                status.textContent = 'NORMAL';
+            } else if (result.riskLevel === 'SUSPICIOUS') {
+                display.classList.add('suspicious');
+                status.classList.add('suspicious');
+                icon.textContent = '⚠️';
+                status.textContent = 'SUSPICIOUS';
+            } else if (result.riskLevel === 'HIGH_RISK') {
+                display.classList.add('high-risk');
+                status.classList.add('high-risk');
+                icon.textContent = '🚨';
+                status.textContent = 'HIGH RISK';
+            }
+            msg.textContent = result.message;
+        }
+
+        async function loadBaselineInfo() {
+            try {
+                const res = await fetch('/api/behavior/profile/' + sessionId);
+                if (res.ok) {
+                    const profile = await res.json();
+                    document.getElementById('baselineInfo').style.display = 'block';
+                    document.getElementById('biTyping').textContent =
+                        parseFloat(profile.baselineTypingSpeed).toFixed(2) + ' k/s';
+                    document.getElementById('biMouse').textContent =
+                        parseFloat(profile.baselineMouseSpeed).toFixed(1) + ' px/s';
+                    document.getElementById('biSamples').textContent =
+                        profile.samplesCollected + ' samples';
+                }
+            } catch (e) {}
+        }
+
+        // ===== TOAST ALERTS =====
+        function showToast(type, message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${type === 'high-risk' ? '🚨' : '⚠️'}</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+
+        // ===== EVENT LOG =====
+        function addLog(type, message) {
+            const log = document.getElementById('eventLog');
+            const now = new Date();
+            const time = now.toTimeString().slice(0, 8);
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.innerHTML = `<span class="log-time">${time}</span><span class="log-msg">${message}</span>`;
+            log.insertBefore(entry, log.firstChild);
+            if (log.children.length > 20) log.removeChild(log.lastChild);
+        }
+
+        function clearLog() {
+            document.getElementById('eventLog').innerHTML = '';
+        }
+
+        // ===== LOGOUT =====
+        async function logout() {
+            try {
+                await fetch('/api/behavior/session/' + sessionId, { method: 'DELETE' });
+            } catch(e) {}
+            sessionStorage.clear();
+            window.location.href = '/login';
+        }
+
+        // Initial log entry
+        addLog('info', 'Session started for user: ' + username + '. Type and interact to build your behavioral profile.');
+    </script>
+</body>
+</html>

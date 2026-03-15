@@ -1,0 +1,9 @@
+com\behaviorauth\model\AuthResult.class
+com\behaviorauth\service\BehaviorAnalysisService$1.class
+com\behaviorauth\BehavioralAuthApplication.class
+com\behaviorauth\service\BehaviorAnalysisService.class
+com\behaviorauth\controller\BehaviorAuthController.class
+com\behaviorauth\model\AuthResult$RiskLevel.class
+com\behaviorauth\model\BehaviorSample.class
+com\behaviorauth\controller\WebController.class
+com\behaviorauth\model\BaselineProfile.class
